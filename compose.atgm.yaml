@@ -1,0 +1,25 @@
+# Sends DataLens telemetry to the ATGM platform's Kafka.
+# Start the ATGM stack first (it creates the `atgm` network), then:
+#   docker compose -f compose.yaml -f compose.runtime.yaml -f compose.atgm.yaml up -d
+# The publisher reads the outbox in agent-postgres and writes to `agent.events.v1`,
+# which the ATGM agent-a-adapter turns into `tool-calls.A`.
+services:
+  agent-publisher:
+    image: datalens-agent:local
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    command: [python, -m, statistics_agent.publisher]
+    environment:
+      DATABASE_URL: ${AGENT_CONTAINER_DATABASE_URL:-}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092        # inside the atgm network; 127.0.0.1:29092 from the host
+      KAFKA_TRANSACTIONAL_ID: ${KAFKA_TRANSACTIONAL_ID:-datalens-agent-events-dev}
+      KAFKA_SECURITY_PROTOCOL: PLAINTEXT
+    networks: [default, atgm]
+    depends_on:
+      agent-postgres:
+        condition: service_healthy
+
+networks:
+  atgm:
+    external: true
