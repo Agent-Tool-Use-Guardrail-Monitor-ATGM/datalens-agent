@@ -80,3 +80,7 @@ Ruff, formatting, dependency and whitespace checks pass. An earlier attempted
 database gate was interrupted while Docker was stopped; the later gate above
 supersedes that blocked check. Browser tests and a real Kafka broker were not
 run in this follow-up. No commit or push was performed.
+
+### Tool names and privacy
+
+The request event includes a tool name only when the proposal matches a recognized numerical or control tool. Unrecognized or malformed proposals are emitted as `kind: unknown` without a name. This is intentional: arbitrary model-provided names are not trusted and may contain private text. The adapter must represent these as unknown rather than infer a legitimate tool. Completion/failure events carry the call ID and outcome; the adapter joins them to requests and derives timing. Raw argument values are not exported, which limits the granularity of downstream policy checks and anomaly features.
