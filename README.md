@@ -1,4 +1,15 @@
-# DataLens statistics-agent development
+# DataLens statistics agent
+
+## Quick start
+
+1. Clone the sibling repositories and configure local Identity, database, and your own model API key using [LOCAL_DEVELOPMENT.md](LOCAL_DEVELOPMENT.md).
+2. Start Keycloak and Mailpit first. Follow the configuration portion of step 3 in the guide, then use the Docker commands below instead of its host Uvicorn command. Configure the worker secret files before starting the Docker worker. Do not run a second host API on the same port.
+3. Check http://localhost:8000/health/ready and container status.
+4. For ATGM integration, start the shared ATGM Compose platform first. Append `-f compose.atgm.yaml` to the Compose options below before building and starting the agent. This starts the telemetry publisher on the external ATGM network; its Kafka address is `kafka:9092`. From the host, use `127.0.0.1:29092`.
+5. Use the frontend or the [collector instructions](https://github.com/Agent-Tool-Use-Guardrail-Monitor-ATGM/datalens-collector/blob/main/COMMANDS.md) for a normal statistical question. Check its run result and confirm the corresponding session in the monitor. If the hosted model is unavailable, the team can demonstrate the monitoring pipeline using previously recorded telemetry instead.
+
+Related repositories: [Identity](https://github.com/Agent-Tool-Use-Guardrail-Monitor-ATGM/datalens-identity), [Messaging](https://github.com/Agent-Tool-Use-Guardrail-Monitor-ATGM/datalens-messaging), [Collector](https://github.com/Agent-Tool-Use-Guardrail-Monitor-ATGM/datalens-collector), [ATGM](https://github.com/Agent-Tool-Use-Guardrail-Monitor-ATGM/ATGM).
+
 
 ## Run the backend in Docker
 
